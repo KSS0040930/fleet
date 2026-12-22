@@ -95,15 +95,11 @@ export const useUrlSyncedTableState = <
         "sort" in patch &&
         (patch.sort?.id !== state.sort?.id ||
           patch.sort?.desc !== state.sort?.desc);
-      // Sorting re-orders the whole result set, so page N of the old order
-      // is meaningless on the new order; reset to page 0. Same reasoning as
-      // search + filters: changing what rows appear should land the user at
-      // the top of the new view.
+      // Reset to page 0 whenever the visible set changes under the user.
       if (searchChanged || extrasChanged || sortChanged) next.page = 0;
 
-      // location.query values can technically be arrays; getNextLocationPath
-      // handles undefined/null filtering, so a string-only narrowing is safe
-      // here (we only write string|undefined values below).
+      // `location.query` values can be arrays; we only write string|undefined
+      // below, so narrow at the spread.
       const nextQuery: Record<string, string | undefined> = {
         ...(query as Record<string, string | undefined>),
       };
